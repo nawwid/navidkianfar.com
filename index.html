@@ -590,83 +590,73 @@
       }
 
       .avatar {
-        width: clamp(14rem, 40vh, 20rem);
-      }
-
-      .avatar img {
-        filter: drop-shadow(0 0 18px rgba(60, 190, 180, 0.3));
-      }
-
-      .hud {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-        pointer-events: none;
-      }
-
-      .hud__frame {
-        fill: none;
-        stroke: #ffb000;
-        stroke-width: 4;
-      }
-
-      .hud__mesh {
-        fill: none;
-        stroke: rgba(255, 176, 0, 0.6);
-        stroke-width: 1.5;
-      }
-
-      .hud__dots {
-        fill: none;
-        stroke: #ffb000;
-        stroke-width: 1.5;
-      }
-
-      .hud__sweep {
-        fill: rgba(255, 176, 0, 0.55);
-        animation: sweep 3.2s ease-in-out infinite alternate;
-      }
-
-      @keyframes sweep {
-        to {
-          transform: translateY(277px);
-        }
-      }
-
-      .hud__text text,
-      .hud__grant text {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 16px;
-      }
-
-      .hud__text {
-        fill: #78ffdc;
-        paint-order: stroke;
-        stroke: #060807;
-        stroke-width: 4;
-      }
-
-      .avatar {
         width: clamp(6rem, 16vh, 7.5rem);
       }
 
-      .hud__text,
-      .hud__grant {
-        display: none;
+      .frame {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border: 1px solid #d7fff5;
+        background:
+          linear-gradient(rgba(60, 190, 180, 0.14) 1px, transparent 1px) 0 0 / 8px 8px,
+          linear-gradient(90deg, rgba(60, 190, 180, 0.14) 1px, transparent 1px) 0 0 / 8px 8px,
+          #081a20;
+        box-shadow: -3px 0 0 #ff286e, 3px 0 0 #28dcff;
+        animation: frame-shift 3.6s steps(1, end) infinite;
       }
 
-      .hud__frame {
-        stroke-width: 7;
-      }
-
-      .avatar img {
+      .avatar .frame img {
+        position: absolute;
+        left: -6%;
+        top: 5%;
+        width: 112%;
+        height: 112%;
+        max-width: none;
         image-rendering: auto;
+        filter: none;
       }
 
-      .avatar::after {
-        display: none;
+      .frame--a,
+      .frame--b {
+        visibility: hidden;
+      }
+
+      .frame--a {
+        clip-path: inset(18% -8px 70% -8px);
+        animation: slice-a 3.6s steps(1, end) infinite;
+      }
+
+      .frame--b {
+        clip-path: inset(58% -8px 31% -8px);
+        animation: slice-b 3.6s steps(1, end) infinite;
+      }
+
+      @keyframes frame-shift {
+        0%, 100% { box-shadow: -3px 0 0 #ff286e, 3px 0 0 #28dcff; }
+        8% { box-shadow: -7px 1px 0 #ff286e, 5px -1px 0 #28dcff; }
+        11% { box-shadow: 4px 0 0 #ff286e, -6px 0 0 #28dcff; }
+        14% { box-shadow: -3px 0 0 #ff286e, 3px 0 0 #28dcff; }
+        56% { box-shadow: -6px -1px 0 #ff286e, 7px 1px 0 #28dcff; }
+        60% { box-shadow: -3px 0 0 #ff286e, 3px 0 0 #28dcff; }
+      }
+
+      @keyframes slice-a {
+        0%, 100% { visibility: hidden; transform: none; }
+        8% { visibility: visible; transform: translateX(9px); filter: hue-rotate(60deg); }
+        11% { visibility: visible; transform: translateX(-6px); }
+        14% { visibility: hidden; }
+        56% { visibility: visible; transform: translateX(-4px); }
+        60% { visibility: hidden; }
+      }
+
+      @keyframes slice-b {
+        0%, 100% { visibility: hidden; transform: none; }
+        10% { visibility: visible; transform: translateX(-11px); }
+        14% { visibility: hidden; }
+        55% { visibility: visible; transform: translateX(10px); filter: hue-rotate(-70deg); }
+        58% { visibility: visible; transform: translateX(3px); }
+        62% { visibility: hidden; }
       }
     </style>
   </head>
@@ -674,15 +664,15 @@
     <header class="hero">
       <div class="hero__in">
         <div class="avatar">
-          <img src="/avatar.png?v=18" width="120" height="120" alt="Pixel art portrait of Navid Kianfar" fetchpriority="high" />
-          <svg class="hud" viewBox="0 0 480 480" aria-hidden="true">
-            <path class="hud__frame" d="M130 131V105h26M330 105h26v26M130 359v26h26M330 385h26v-26" />
-            <path class="hud__mesh" d="M198 212L244 262M290 212L244 262M244 262L213 308M244 262L276 308M213 308L244 358M276 308L244 358M198 212L290 212" />
-            <path class="hud__dots" d="M195 209h6v6h-6zM287 209h6v6h-6zM241 259h6v6h-6zM210 305h6v6h-6zM273 305h6v6h-6zM241 355h6v6h-6z" />
-            <rect class="hud__sweep" x="130" y="105" width="226" height="3" />
-            <g class="hud__text"><text x="6" y="18" fill="#ffb000">&gt; scanning subject</text><text x="6" y="38">&gt; id: navid_kianfar</text><text x="6" y="58">&gt; role: devops lead</text></g>
-            <g class="hud__grant"><rect x="130" y="393" width="168" height="24" fill="#ffb000" /><text x="138" y="410" fill="#000">ACCESS GRANTED</text></g>
-          </svg>
+          <div class="frame">
+            <img src="/avatar.png?v=18" width="120" height="120" alt="Pixel art portrait of Navid Kianfar" fetchpriority="high" />
+          </div>
+          <div class="frame frame--a" aria-hidden="true">
+            <img src="/avatar.png?v=18" width="120" height="120" alt="" />
+          </div>
+          <div class="frame frame--b" aria-hidden="true">
+            <img src="/avatar.png?v=18" width="120" height="120" alt="" />
+          </div>
         </div>
 
         <p class="role">
