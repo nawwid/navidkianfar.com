@@ -662,6 +662,135 @@
         58% { visibility: visible; transform: translateX(2px); }
         62% { visibility: hidden; }
       }
+
+      .cur {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 10;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .cur.is-on {
+        opacity: 1;
+      }
+
+      .cur__ring {
+        position: absolute;
+        left: -16px;
+        top: -16px;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--green);
+        border-radius: 50%;
+        animation: cur-pulse 1.6s ease-in-out infinite;
+        transition: border-color 0.2s ease;
+      }
+
+      .cur__ring::before,
+      .cur__ring::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        background: currentColor;
+        color: var(--green);
+        transform: translate(-50%, -50%);
+      }
+
+      .cur__ring::before {
+        width: 44px;
+        height: 1px;
+        background: linear-gradient(90deg, currentColor 8px, transparent 8px 36px, currentColor 36px);
+      }
+
+      .cur__ring::after {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+      }
+
+      .cur__label {
+        position: absolute;
+        left: 22px;
+        top: 14px;
+        white-space: nowrap;
+        font-size: 0.7rem;
+        color: var(--green);
+        background: rgba(6, 8, 7, 0.85);
+        border: 1px solid rgba(78, 207, 142, 0.35);
+        padding: 0.15rem 0.5rem;
+      }
+
+      .cur.is-flip .cur__label {
+        left: auto;
+        right: 22px;
+      }
+
+      .cur.is-spot .cur__ring {
+        opacity: 0.3;
+        border-color: #ffb000;
+        animation: cur-lock 0.5s ease forwards;
+      }
+
+      .cur.is-spot .cur__ring::before,
+      .cur.is-spot .cur__ring::after {
+        color: #ffb000;
+      }
+
+      .cur.is-spot .cur__label {
+        top: 24px;
+        color: #ffb000;
+        border-color: rgba(255, 176, 0, 0.45);
+      }
+
+      @keyframes cur-pulse {
+        50% {
+          transform: scale(1.18);
+        }
+      }
+
+      @keyframes cur-lock {
+        to {
+          transform: scale(1.5) rotate(45deg);
+          border-radius: 4px;
+        }
+      }
+
+      .hero.has-cur,
+      .hero.has-cur h1,
+      .hero.has-cur .avatar,
+      .hero.has-cur .spot {
+        cursor: none;
+      }
+
+      .tap-hint {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        z-index: 3;
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--green);
+        pointer-events: none;
+      }
+
+      @media (hover: none), (pointer: coarse) {
+        .tap-hint {
+          display: block;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tap-hint,
+        .cur {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -713,6 +842,9 @@
         <span class="spot"><span class="spot__hint">·</span><span class="spot__data">backend: node.js</span></span>
         <span class="spot"><span class="spot__hint">·</span><span class="spot__data">lead: teams · delivery</span></span>
       </div>
+
+      <p class="tap-hint" aria-hidden="true"></p>
+      <div class="cur" aria-hidden="true"><span class="cur__ring"></span><span class="cur__label"></span></div>
     </header>
 
     <main class="content">
@@ -1036,6 +1168,64 @@
       }
 
       setupRoleCycle();
+
+      function setupHint() {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const hero = document.querySelector(".hero");
+        const cur = document.querySelector(".cur");
+        const label = cur.querySelector(".cur__label");
+        const tap = document.querySelector(".tap-hint");
+        const spots = [...document.querySelectorAll(".spot")];
+        const found = new Set();
+        const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+        let over = false;
+
+        const text = () => {
+          const count = found.size + "/" + spots.length;
+          if (found.size === spots.length) return "> all data unlocked " + count;
+          if (!fine) return "> tap the dots " + count;
+          return (over ? "> decrypted " : "> hover the dots ") + count;
+        };
+
+        const update = () => {
+          label.textContent = tap.textContent = text();
+        };
+
+        const ready = () => document.querySelector(".secrets").classList.contains("is-ready");
+
+        spots.forEach((spot) => {
+          spot.addEventListener(fine ? "pointerenter" : "click", () => {
+            if (!ready()) return;
+            found.add(spot);
+            over = true;
+            cur.classList.add("is-spot");
+            update();
+          });
+          spot.addEventListener("pointerleave", () => {
+            over = false;
+            cur.classList.remove("is-spot");
+            update();
+          });
+        });
+
+        update();
+        if (!fine) return;
+
+        hero.addEventListener("pointermove", (e) => {
+          const onLink = e.target.closest("a");
+          hero.classList.add("has-cur");
+          cur.classList.toggle("is-on", !onLink);
+          cur.classList.toggle("is-flip", e.clientX > window.innerWidth - 240);
+          cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        }, { passive: true });
+
+        const off = () => cur.classList.remove("is-on");
+        hero.addEventListener("pointerleave", off);
+        window.addEventListener("scroll", off, { passive: true });
+      }
+
+      setupHint();
     </script>
   </body>
 </html>
