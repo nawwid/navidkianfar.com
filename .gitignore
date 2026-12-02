@@ -1,0 +1,7 @@
+graphify-out/
+.claude/
+.cursor/
+.agents/
+skills-lock.json
+.scratch/
+.backups/
